@@ -75,47 +75,99 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     // ----- Power mode: how often the lock asks GPS for a position -----
+    private int powerSelectedIndex = -1;
+
     private void setupPowerMode() {
         final MaterialAutoCompleteTextView dropdown = findViewById(R.id.powerModeDropdown);
         refreshPowerMode();
         dropdown.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                final int seconds = GpsInterval.SECONDS[position];
-                if (seconds == GpsInterval.getSeconds(SettingsActivity.this)) {
-                    return;
+                if (position == powerSelectedIndex) {
+                    return; // no change
                 }
-                if (seconds == GpsInterval.DEFAULT_SECONDS) {
-                    applyPowerMode(seconds);
-                    return;
+                if (position == parent.getCount() - 1) {
+                    showCustomPowerDialog();
+                } else if (position < GpsInterval.SECONDS.length) {
+                    chooseSeconds(GpsInterval.SECONDS[position]);
                 }
-                // Warn before choosing something slower than the default
-                new MaterialAlertDialogBuilder(SettingsActivity.this)
-                        .setTitle(R.string.power_mode_warning_title)
-                        .setMessage(getString(R.string.power_mode_warning_message, seconds))
-                        .setPositiveButton(getString(R.string.power_mode_warning_confirm, seconds),
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        applyPowerMode(seconds);
-                                    }
-                                })
-                        .setNegativeButton(android.R.string.cancel,
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        refreshPowerMode();
-                                    }
-                                })
-                        .setOnCancelListener(new DialogInterface.OnCancelListener() {
+            }
+        });
+    }
+
+    private void chooseSeconds(final int seconds) {
+        if (seconds == GpsInterval.getSeconds(this)) {
+            refreshPowerMode();
+            return;
+        }
+        if (seconds == GpsInterval.DEFAULT_SECONDS) {
+            applyPowerMode(seconds);
+            return;
+        }
+        // Warn before choosing something slower than the default
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.power_mode_warning_title)
+                .setMessage(getString(R.string.power_mode_warning_message, seconds))
+                .setPositiveButton(getString(R.string.power_mode_warning_confirm, seconds),
+                        new DialogInterface.OnClickListener() {
                             @Override
-                            public void onCancel(DialogInterface dialog) {
+                            public void onClick(DialogInterface dialog, int which) {
+                                applyPowerMode(seconds);
+                            }
+                        })
+                .setNegativeButton(android.R.string.cancel,
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
                                 refreshPowerMode();
                             }
                         })
-                        .show();
-            }
-        });
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialog) {
+                        refreshPowerMode();
+                    }
+                })
+                .show();
+    }
+
+    private void showCustomPowerDialog() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_custom_power, null);
+        final TextInputEditText input = content.findViewById(R.id.customPowerInput);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.power_mode_custom_title)
+                .setView(content)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        int seconds = 0;
+                        try {
+                            seconds = Integer.parseInt(String.valueOf(input.getText()).trim());
+                        } catch (NumberFormatException e) {
+                            // handled below
+                        }
+                        if (seconds < 1 || seconds > GpsInterval.MAX_SECONDS) {
+                            Toast.makeText(SettingsActivity.this, R.string.power_mode_invalid,
+                                    Toast.LENGTH_LONG).show();
+                            refreshPowerMode();
+                        } else {
+                            chooseSeconds(seconds);
+                        }
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        refreshPowerMode();
+                    }
+                })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialog) {
+                        refreshPowerMode();
+                    }
+                })
+                .show();
     }
 
     private void refreshPowerMode() {
@@ -131,6 +183,12 @@ public class SettingsActivity extends AppCompatActivity {
                     : getString(R.string.power_mode_saver, seconds));
             if (seconds == current) selected = i;
         }
+        if (!GpsInterval.isPreset(current)) {
+            items.add(getString(R.string.power_mode_custom_current, current));
+            selected = items.size() - 1;
+        }
+        items.add(getString(R.string.power_mode_custom));
+        powerSelectedIndex = selected;
         dropdown.setAdapter(new DropdownAdapter(this, items));
         dropdown.setText(items.get(selected), false);
         if (current == GpsInterval.DEFAULT_SECONDS) {

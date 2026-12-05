@@ -30,6 +30,11 @@
     <string name="power_mode_description">How often Keep GPS Fix asks the GPS for a new position. Every 1 second keeps your fix fresh and ready. Longer times save battery, but your position updates less often.</string>
     <string name="power_mode_normal">Normal: every 1 second (default)</string>
     <string name="power_mode_saver">Battery saver: every %d seconds</string>
+    <string name="power_mode_custom">Custom…</string>
+    <string name="power_mode_custom_current">Custom: every %d seconds</string>
+    <string name="power_mode_custom_title">Custom power mode</string>
+    <string name="power_mode_dialog_hint">Seconds (1 to 300)</string>
+    <string name="power_mode_invalid">Enter a number from 1 to 300</string>
     <string name="power_mode_warning_title">Slower GPS updates</string>
     <string name="power_mode_warning_message">With updates every %d seconds, your position may be older or less accurate when you open a map or start navigating, and directions can lag while driving or walking. Keep 1 second if you need a precise position at all times.</string>
     <string name="power_mode_warning_confirm">Use %d seconds</string>
@@ -46,6 +51,7 @@
     <string name="gps_off_lock_off">Keep GPS Fix turned off: GPS was turned off</string>
     <string name="lock_gps">Keep GPS Fix</string>
     <string name="timer_label">Turn off fix after</string>
+    <string name="timer_description">Automatically stops Keep GPS Fix after the chosen time, so GPS does not keep draining your battery. Choose Never to keep it on until you turn it off.</string>
     <string name="timer_never">Never</string>
     <string name="timer_minutes">%d minutes</string>
     <string name="timer_hour">1 hour</string>
