@@ -9,8 +9,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.text.Editable;
-import android.text.TextWatcher;
+import android.util.TypedValue;
 import android.util.Log;
 import android.view.View;
 import android.content.Intent;
@@ -18,6 +17,7 @@ import android.location.LocationManager;
 import android.provider.Settings;
 import android.content.DialogInterface;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -93,7 +93,6 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
         setupAddButtons();
-        setupStatsCard();
         setupSettingsButton();
         setupGpsEnabledSwitch();
         MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
@@ -106,9 +105,8 @@ public class MainActivity extends AppCompatActivity {
             String savedTitle = savedInstanceState.getString("title");
             String savedText = savedInstanceState.getString("text");
             setStatusTitle(savedTitle);
-            ((TextView) findViewById(R.id.text)).setText(savedText == null ? "" : savedText);
             String savedDetails = savedInstanceState.getString("details");
-            ((TextView) findViewById(R.id.details)).setText(savedDetails == null ? "" : savedDetails);
+            setStats(savedText, savedDetails);
         }
 
         gpsSwitch.addOnCheckedChangeListener(new MaterialButton.OnCheckedChangeListener() {
@@ -177,8 +175,8 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
         outState.putBoolean("lockGps", gpsSwitch.isChecked());
         outState.putString("title", ((TextView) findViewById(R.id.title)).getText().toString());
-        outState.putString("text", ((TextView) findViewById(R.id.text)).getText().toString());
-        outState.putString("details", ((TextView) findViewById(R.id.details)).getText().toString());
+        outState.putString("text", statsText);
+        outState.putString("details", statsDetails);
     }
     @Override
     protected void onDestroy() {
@@ -217,12 +215,9 @@ public class MainActivity extends AppCompatActivity {
             LockTimer.clearCountdown(this);
             stopService(serviceIntent);
         }
-        TextView textViewText = findViewById(R.id.text);
-        textViewText.setText("");
+        setStats("", "");
         TextView textViewTitle = findViewById(R.id.title);
         textViewTitle.setText("");
-        TextView textViewDetails = findViewById(R.id.details);
-        textViewDetails.setText("");
     }
     private boolean isGpsOn() {
         LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
@@ -293,15 +288,9 @@ public class MainActivity extends AppCompatActivity {
     private final BroadcastReceiver gpsStatusUpdateReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            String text = intent.getExtras().getString("text");
-            TextView textViewText = findViewById(R.id.text);
-            textViewText.setText(text);
-
             setStatusTitle(intent.getExtras().getString("title"));
-
-            String details = intent.getExtras().getString("details");
-            TextView textViewDetails = findViewById(R.id.details);
-            textViewDetails.setText(details == null ? "" : details);
+            setStats(intent.getExtras().getString("text"),
+                    intent.getExtras().getString("details"));
         }
     };
     private final BroadcastReceiver permissionsReceiver =  new BroadcastReceiver() {
@@ -381,32 +370,62 @@ public class MainActivity extends AppCompatActivity {
         });
     }
     private void setStatusTitle(String title) {
-        // The GPS switch already shows enabled/disabled, so hide those messages
+        // The GPS switch already shows enabled/disabled, and "Getting GPS fix" is gone
+        // too quickly to read, so hide those messages
         TextView textViewTitle = findViewById(R.id.title);
         if (title == null || title.equalsIgnoreCase(getString(R.string.status_gps_enabled))
-                || title.equalsIgnoreCase(getString(R.string.status_gps_disabled))) {
+                || title.equalsIgnoreCase(getString(R.string.status_gps_disabled))
+                || title.equalsIgnoreCase(getString(R.string.status_getting_fix))) {
             textViewTitle.setText("");
         } else {
             textViewTitle.setText(title);
         }
     }
 
-    // ----- Stats card: only visible while there is something to show -----
-    private void setupStatsCard() {
-        final View card = findViewById(R.id.statsCard);
-        final TextView text = findViewById(R.id.text);
-        final TextView details = findViewById(R.id.details);
-        TextWatcher watcher = new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                boolean empty = text.length() == 0 && details.length() == 0;
-                card.setVisibility(empty ? View.GONE : View.VISIBLE);
+    // ----- Stats card: one row per stat with a line between them -----
+    private String statsText = "";
+    private String statsDetails = "";
+    private String renderedStats = null;
+
+    private void setStats(String text, String details) {
+        statsText = text == null ? "" : text;
+        statsDetails = details == null ? "" : details;
+        renderStats();
+    }
+
+    private void renderStats() {
+        String key = statsText + "\u0000" + statsDetails;
+        if (key.equals(renderedStats)) {
+            return; // nothing changed
+        }
+        renderedStats = key;
+        LinearLayout card = findViewById(R.id.statsCard);
+        card.removeAllViews();
+        List<String> rows = new ArrayList<>();
+        if (!statsText.isEmpty()) {
+            rows.add(statsText);
+        }
+        for (String line : statsDetails.split("\n")) {
+            if (!line.isEmpty()) {
+                rows.add(line);
             }
-        };
-        text.addTextChangedListener(watcher);
-        details.addTextChangedListener(watcher);
+        }
+        if (rows.isEmpty()) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        for (int i = 0; i < rows.size(); i++) {
+            if (i > 0) {
+                getLayoutInflater().inflate(R.layout.item_stat_divider, card, true);
+            }
+            TextView row = (TextView) getLayoutInflater().inflate(R.layout.item_stat_row, card, false);
+            row.setText(rows.get(i));
+            if (i == 0 && !statsText.isEmpty()) {
+                row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); // the satellites line
+            }
+            card.addView(row);
+        }
+        card.setVisibility(View.VISIBLE);
     }
 
     // ----- Settings gear (top left) -----
