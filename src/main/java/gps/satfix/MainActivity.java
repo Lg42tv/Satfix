@@ -158,6 +158,7 @@ public class MainActivity extends AppCompatActivity {
         }
         syncGpsSwitch();
         startPendingLockIfGpsOn();
+        StartBlockedNotice.cancel(this); // the app is open now, so the hint is out of date
         // If the user granted permissions in system settings and came back,
         // start the service that couldn't run before.
         MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
@@ -330,9 +331,10 @@ public class MainActivity extends AppCompatActivity {
     // ----- Auto-off timer countdown (the timer itself is chosen in Settings) -----
     private void updateTimerRemaining() {
         TextView remainingView = findViewById(R.id.timerRemaining);
+        long pausedLeft = LockTimer.getPausedRemaining(this);
         long endTime = LockTimer.getEndTime(this);
-        long remaining = endTime - System.currentTimeMillis();
-        if (endTime > 0 && remaining > 0) {
+        long remaining = pausedLeft > 0 ? pausedLeft : endTime - System.currentTimeMillis();
+        if ((pausedLeft > 0 || endTime > 0) && remaining > 0) {
             long totalSeconds = (remaining + 999) / 1000;
             long hours = totalSeconds / 3600;
             long minutes = (totalSeconds % 3600) / 60;
@@ -340,7 +342,8 @@ public class MainActivity extends AppCompatActivity {
             String time = hours > 0
                     ? String.format("%d:%02d:%02d", hours, minutes, seconds)
                     : String.format("%d:%02d", minutes, seconds);
-            remainingView.setText(getString(R.string.timer_remaining, time));
+            remainingView.setText(getString(
+                    pausedLeft > 0 ? R.string.timer_remaining_paused : R.string.timer_remaining, time));
         } else {
             remainingView.setText("");
         }
@@ -377,8 +380,8 @@ public class MainActivity extends AppCompatActivity {
     private void setStatusTitle(String title) {
         // The GPS switch already shows enabled/disabled, so hide those messages
         TextView textViewTitle = findViewById(R.id.title);
-        if (title == null || title.equalsIgnoreCase("GPS Enabled")
-                || title.equalsIgnoreCase("GPS Disabled")) {
+        if (title == null || title.equalsIgnoreCase(getString(R.string.status_gps_enabled))
+                || title.equalsIgnoreCase(getString(R.string.status_gps_disabled))) {
             textViewTitle.setText("");
         } else {
             textViewTitle.setText(title);

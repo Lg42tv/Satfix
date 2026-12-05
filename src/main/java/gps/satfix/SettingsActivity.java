@@ -38,6 +38,7 @@ public class SettingsActivity extends AppCompatActivity {
         ((ImageView) findViewById(R.id.modeIcon)).setImageResource(R.drawable.ic_dark_mode);
         ((ImageView) findViewById(R.id.powerIcon)).setImageResource(R.drawable.ic_power);
         ((ImageView) findViewById(R.id.batteryIcon)).setImageResource(R.drawable.ic_battery);
+        ((ImageView) findViewById(R.id.chargingIcon)).setImageResource(R.drawable.ic_battery_charging);
         ((ImageView) findViewById(R.id.promptIcon)).setImageResource(R.drawable.ic_notifications);
         back.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -49,6 +50,7 @@ public class SettingsActivity extends AppCompatActivity {
         setupStopLockSwitch();
         setupPowerMode();
         setupBatteryOption();
+        setupChargingSwitch();
         setupTimerDropdown();
         setupModeDropdown();
         setupPalettes();
@@ -209,6 +211,16 @@ public class SettingsActivity extends AppCompatActivity {
         refreshPowerMode();
     }
 
+    // ----- Charging-aware: hold the auto-off timer while the phone is charging -----
+    private void setupChargingSwitch() {
+        MaterialSwitch chargingSwitch = findViewById(R.id.pauseTimerChargingToggle);
+        chargingSwitch.setChecked(BatteryGuard.isPauseTimerWhileCharging(this));
+        chargingSwitch.setOnCheckedChangeListener((button, checked) -> {
+            BatteryGuard.setPauseTimerWhileCharging(SettingsActivity.this, checked);
+            refreshRunningTimer();
+        });
+    }
+
     // ----- Auto off on low battery (dropdown: Off, a battery level or custom) -----
     private int batterySelectedIndex = -1;
 
@@ -360,10 +372,19 @@ public class SettingsActivity extends AppCompatActivity {
         dropdown.setText(items.get(selected), false);
     }
 
+    /** Tells a running lock to pick up a changed timer or charging option right away. */
+    private void refreshRunningTimer() {
+        if (GpsService.running) {
+            startService(new Intent(this, GpsService.class)
+                    .setAction(GpsService.ACTION_REFRESH_TIMER));
+        }
+    }
+
     private void applyTimerMinutes(int minutes) {
         LockTimer.setMinutes(this, minutes);
         if (GpsService.running) {
             LockTimer.startCountdown(this); // restart the countdown with the new value
+            refreshRunningTimer();
         }
         refreshTimerDropdown();
     }

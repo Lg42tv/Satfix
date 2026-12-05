@@ -7,6 +7,7 @@ public final class LockTimer {
     private static final String PREFS = "settings";
     private static final String KEY_MINUTES = "timer_minutes";
     private static final String KEY_END_TIME = "timer_end_time";
+    private static final String KEY_PAUSED = "timer_paused_remaining";
 
     private LockTimer() {}
 
@@ -32,14 +33,34 @@ public final class LockTimer {
                 .edit().putLong(KEY_END_TIME, endTime).apply();
     }
 
+    /**
+     * Time (ms) left on a countdown that is on hold because the phone is charging,
+     * 0 when the countdown is not paused. While paused the end time is 0.
+     */
+    public static long getPausedRemaining(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getLong(KEY_PAUSED, 0);
+    }
+
+    public static void setPausedRemaining(Context context, long remaining) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putLong(KEY_PAUSED, remaining).apply();
+    }
+
     /** Starts (or restarts) the countdown using the chosen duration. */
     public static void startCountdown(Context context) {
         int minutes = getMinutes(context);
-        setEndTime(context, minutes > 0
-                ? System.currentTimeMillis() + minutes * 60000L : 0);
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_END_TIME, minutes > 0
+                        ? System.currentTimeMillis() + minutes * 60000L : 0)
+                .putLong(KEY_PAUSED, 0)
+                .apply();
     }
 
     public static void clearCountdown(Context context) {
-        setEndTime(context, 0);
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_END_TIME, 0)
+                .putLong(KEY_PAUSED, 0)
+                .apply();
     }
 }

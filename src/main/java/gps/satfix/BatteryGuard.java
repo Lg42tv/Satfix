@@ -15,6 +15,7 @@ final class BatteryGuard {
     private static final String PREFS = "settings";
     private static final String KEY_ENABLED = "lowBatteryOff";
     private static final String KEY_PERCENT = "lowBatteryPercent";
+    private static final String KEY_PAUSE_TIMER_CHARGING = "pauseTimerWhileCharging";
 
     private BatteryGuard() {}
 
@@ -37,6 +38,29 @@ final class BatteryGuard {
     static void setPercent(Context context, int percent) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putInt(KEY_PERCENT, percent).apply();
+    }
+
+    /** Option: hold the auto-off timer while the phone is charging. Off by default. */
+    static boolean isPauseTimerWhileCharging(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PAUSE_TIMER_CHARGING, false);
+    }
+
+    static void setPauseTimerWhileCharging(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_PAUSE_TIMER_CHARGING, enabled).apply();
+    }
+
+    /** True when the phone is connected to a charger (AC, USB or wireless). */
+    static boolean isPluggedIn(Context context) {
+        Intent battery = context.registerReceiver(null,
+                new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        return battery != null && battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+    }
+
+    /** True when the auto-off timer should be held: the option is on and the phone is charging. */
+    static boolean shouldPauseTimer(Context context) {
+        return isPauseTimerWhileCharging(context) && isPluggedIn(context);
     }
 
     /** True when the option is on, the battery is at or below the chosen level and not charging. */
