@@ -15,7 +15,7 @@ Supports Android 5.0 and newer, and targets Android 17 (API 37).
 [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="70">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Lg42tv/Satfix)
 <p align="left">
   <a href="https://github.com/lg42tv/satfix/releases/latest">
-    <img src="https://img.shields.io/badge/Download-181717?style=for-the-badge&logo=github&logoColor=white" height="85">
+    <img src="https://img.shields.io/badge/Download-181717?style=for-the-badge&logo=github&logoColor=white" height="90">
   </a>
 </p>
 
