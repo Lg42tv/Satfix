@@ -6,7 +6,7 @@ buildscript {
         google()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.4.1'
+        classpath 'com.android.tools.build:gradle:9.5.1'
     }
 }
 
@@ -18,6 +18,10 @@ allprojects {
 }
 
 android {
+  dependenciesInfo {
+    includeInApk = false
+    includeInBundle = false
+  }
     namespace = 'gps.satfix'
     compileSdk = 37
 
@@ -52,11 +56,12 @@ android {
         release {
             shrinkResources = true
             minifyEnabled = true
+            vcsInfo {
+                include = false
+            }
         }
     }
 }
-
 dependencies {
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'com.google.android.material:material:1.12.0'
 }
