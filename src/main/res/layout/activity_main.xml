@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:id="@+id/verticalLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="50sp"
+        android:layout_marginLeft="50sp"
+        android:layout_marginTop="20sp"
+        android:layout_marginEnd="50sp"
+        android:layout_marginRight="50sp"
+        android:layout_marginBottom="30sp"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/settingsButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:layout_marginEnd="-12dp"
+            android:layout_marginRight="-12dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:contentDescription="@string/settings"
+            android:scaleType="center" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="20sp"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40sp"
+            android:orientation="vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gpsEnabledToggle"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:checkable="true"
+                android:checked="false"
+                android:saveEnabled="false"
+                android:text="@string/gps_toggle"
+                android:textColor="@color/toggle_text"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/toggle_bg"
+                app:cornerRadius="28dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/lockGpsToggle"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginTop="12dp"
+                android:checkable="true"
+                android:checked="false"
+                android:saveEnabled="false"
+                android:text="@string/lock_gps"
+                android:textColor="@color/toggle_text"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/toggle_bg"
+                app:cornerRadius="28dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/timerRemaining"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20sp"
+            android:layout_marginLeft="20sp"
+            android:layout_marginTop="16sp"
+            android:layout_marginEnd="20sp"
+            android:layout_marginRight="20sp"
+            android:textSize="18sp" />
+
+        <!-- Pushes the add buttons to the bottom of the screen -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addTileButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20sp"
+            android:layout_marginLeft="20sp"
+            android:layout_marginTop="30sp"
+            android:layout_marginEnd="20sp"
+            android:layout_marginRight="20sp"
+            android:minHeight="48dp"
+            android:text="@string/add_tile" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addWidgetButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20sp"
+            android:layout_marginLeft="20sp"
+            android:layout_marginTop="8sp"
+            android:layout_marginEnd="20sp"
+            android:layout_marginRight="20sp"
+            android:minHeight="48dp"
+            android:text="@string/add_widget" />
+
+    </LinearLayout>
+</ScrollView>

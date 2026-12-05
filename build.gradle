@@ -1,0 +1,62 @@
+apply plugin: 'com.android.application'
+
+buildscript {
+    repositories {
+        mavenCentral()
+        google()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+    }
+}
+
+allprojects {
+    repositories {
+        mavenCentral()
+        google()
+    }
+}
+
+android {
+    namespace = 'gps.satfix'
+    compileSdk = 37
+
+    signingConfigs {
+        release {
+            if (System.getenv("SIGNING_KEY_ALIAS")) {
+                storeFile = file(System.getenv("SIGNING_STORE_FILENAME"))
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId = "gps.satfix"
+        minSdk = 21 // Android 5.0 (needed by Material Components)
+        targetSdk = 37 // Android 17
+        versionCode = 1
+        versionName = "1.0.0"
+        if (System.getenv("SIGNING_KEY_ALIAS")) {
+            signingConfig = signingConfigs.release
+        }
+    }
+
+    buildTypes {
+        debug {
+            // No R8 on debug builds: much faster. Release builds still shrink.
+            shrinkResources = false
+            minifyEnabled = false
+        }
+        release {
+            shrinkResources = true
+            minifyEnabled = true
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'com.google.android.material:material:1.12.0'
+}

@@ -1,0 +1,432 @@
+package gps.satfix;
+
+import android.Manifest;
+import android.app.ActivityManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.View;
+import android.content.Intent;
+import android.location.LocationManager;
+import android.provider.Settings;
+import android.content.DialogInterface;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+    Handler handler = new Handler();
+    Runnable runnable = () -> onTimer();
+    int appliedTheme;
+    public static final String ACTION_START_LOCK = "gps.satfix.START_LOCK";
+    Runnable moveToBack = () -> moveTaskToBack(true);
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            String[] permissions,
+            int[] grantResults ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        Boolean allGranted = true;
+        for (int i = 0; i < grantResults.length; i++) {
+            if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
+                allGranted = false;
+            }
+            Boolean granted = grantResults[i] == PackageManager.PERMISSION_GRANTED;
+            Log.d("debug", permissions[i] + ": " + granted);
+        }
+        if (allGranted) {
+            MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+            gpsSwitch.setChecked(true);
+            gpsSwitchOnChange();
+        }
+    }
+    boolean isServiceRunning() {
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (GpsService.class.getName().equals(service.service.getClassName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        ThemeHelper.apply(this);
+        appliedTheme = ThemeHelper.signature(this);
+        super.onCreate(savedInstanceState);
+
+        IntentFilter gpsIntentFilter = new IntentFilter();
+        gpsIntentFilter.addAction("GPS_STATUS");
+        registerLocalReceiver(gpsStatusUpdateReceiver, gpsIntentFilter);
+
+        IntentFilter permissionsIntentFilter = new IntentFilter();
+        permissionsIntentFilter.addAction("PERMISSIONS_MISSING");
+        registerLocalReceiver(permissionsReceiver, permissionsIntentFilter);
+
+        IntentFilter timerIntentFilter = new IntentFilter();
+        timerIntentFilter.addAction("GPS_TIMER_EXPIRED");
+        registerLocalReceiver(timerExpiredReceiver, timerIntentFilter);
+
+        IntentFilter stoppedIntentFilter = new IntentFilter();
+        stoppedIntentFilter.addAction("GPS_STOPPED");
+        registerLocalReceiver(serviceStoppedReceiver, stoppedIntentFilter);
+
+        // GPS turned on or off (for example from the quick settings): start a waiting lock
+        IntentFilter providersIntentFilter = new IntentFilter();
+        providersIntentFilter.addAction(LocationManager.PROVIDERS_CHANGED_ACTION);
+        registerLocalReceiver(providersChangedReceiver, providersIntentFilter);
+
+        setContentView(R.layout.activity_main);
+        setupAddButtons();
+        setupSettingsButton();
+        setupGpsEnabledSwitch();
+        MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+        if (savedInstanceState != null) {
+            // Restored after a theme change so the switch keeps its state
+            gpsSwitch.setChecked(savedInstanceState.getBoolean("lockGps", false));
+        }
+        gpsSwitchOnChange();
+        if (savedInstanceState != null) {
+            String savedTitle = savedInstanceState.getString("title");
+            String savedText = savedInstanceState.getString("text");
+            setStatusTitle(savedTitle);
+            ((TextView) findViewById(R.id.text)).setText(savedText == null ? "" : savedText);
+            String savedDetails = savedInstanceState.getString("details");
+            ((TextView) findViewById(R.id.details)).setText(savedDetails == null ? "" : savedDetails);
+        }
+
+        gpsSwitch.addOnCheckedChangeListener(new MaterialButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(MaterialButton button, boolean checked) {
+                gpsSwitchOnChange();
+            }
+        });
+
+        onTimer();
+        if (savedInstanceState == null) {
+            handleLaunchIntent(getIntent());
+        }
+    }
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleLaunchIntent(intent);
+    }
+    // Started from the Quick Settings tile: turn the lock on, then get out of the way
+    private void handleLaunchIntent(Intent intent) {
+        if (intent == null || !ACTION_START_LOCK.equals(intent.getAction())) {
+            return;
+        }
+        intent.setAction(null);
+        MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+        if (!gpsSwitch.isChecked()) {
+            gpsSwitch.setChecked(true);
+        }
+        if (gpsSwitch.isChecked() && GpsService.hasUserGrantedAllNecessaryPermissions(this)) {
+            handler.postDelayed(moveToBack, 500);
+        }
+    }
+    private void registerLocalReceiver(BroadcastReceiver receiver, IntentFilter filter) {
+        // Android 14+ requires context-registered receivers to declare whether they
+        // are exported. These broadcasts only come from our own GpsService.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(receiver, filter);
+        }
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (ThemeHelper.signature(this) != appliedTheme) {
+            recreate();
+            return;
+        }
+        syncGpsSwitch();
+        startPendingLockIfGpsOn();
+        // If the user granted permissions in system settings and came back,
+        // start the service that couldn't run before.
+        MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+        if (gpsSwitch.isChecked() && !isServiceRunning()
+                && GpsService.hasUserGrantedAllNecessaryPermissions(this)) {
+            LockTimer.startCountdown(this);
+            startService(new Intent(this, GpsService.class));
+        }
+    }
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+        outState.putBoolean("lockGps", gpsSwitch.isChecked());
+        outState.putString("title", ((TextView) findViewById(R.id.title)).getText().toString());
+        outState.putString("text", ((TextView) findViewById(R.id.text)).getText().toString());
+        outState.putString("details", ((TextView) findViewById(R.id.details)).getText().toString());
+    }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        handler.removeCallbacks(runnable);
+        handler.removeCallbacks(moveToBack);
+        unregisterReceiver(serviceStoppedReceiver);
+        unregisterReceiver(providersChangedReceiver);
+        unregisterReceiver(gpsStatusUpdateReceiver);
+        unregisterReceiver(permissionsReceiver);
+        unregisterReceiver(timerExpiredReceiver);
+    }
+    public void gpsSwitchOnChange() {
+        MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+        Intent serviceIntent = new Intent(this, GpsService.class);
+        if (gpsSwitch.isChecked()) {
+            if (!isGpsOn()) {
+                // The lock only makes sense while GPS is on: ask the user to turn it on first
+                gpsSwitch.setChecked(false);
+                // Remember the press so the lock starts by itself once GPS is on
+                LockState.setPendingStart(this);
+                showTurnOnGpsDialog();
+                return;
+            }
+            if (!GpsService.hasUserGrantedAllNecessaryPermissions(this)) {
+                // Ask directly instead of waiting for the service to tell us
+                askUserForPermissions();
+                gpsSwitch.setChecked(false);
+                return;
+            }
+            if (!isServiceRunning()) {
+                LockTimer.startCountdown(this);
+                startService(serviceIntent);
+            }
+        } else {
+            LockTimer.clearCountdown(this);
+            stopService(serviceIntent);
+        }
+        TextView textViewText = findViewById(R.id.text);
+        textViewText.setText("");
+        TextView textViewTitle = findViewById(R.id.title);
+        textViewTitle.setText("");
+        TextView textViewDetails = findViewById(R.id.details);
+        textViewDetails.setText("");
+    }
+    private boolean isGpsOn() {
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        return lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+    }
+    // GPS is on now and the user had pressed Keep GPS Fix earlier: start it
+    private void startPendingLockIfGpsOn() {
+        if (!LockState.hasPendingStart(this) || !isGpsOn()) {
+            return;
+        }
+        LockState.clearPendingStart(this);
+        MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+        if (!gpsSwitch.isChecked()) {
+            gpsSwitch.setChecked(true);
+        }
+    }
+    private final BroadcastReceiver providersChangedReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            syncGpsSwitch();
+            startPendingLockIfGpsOn();
+        }
+    };
+    private void showTurnOnGpsDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.turn_on_gps_title)
+                .setMessage(R.string.turn_on_gps_message)
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialog) {
+                        LockState.clearPendingStart(MainActivity.this);
+                    }
+                })
+                .setPositiveButton(R.string.turn_on_gps_action, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        LockState.clearPendingStart(MainActivity.this);
+                    }
+                })
+                .show();
+    }
+    void askUserForPermissions() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return;
+        }
+
+        ArrayList<String> permissions = new ArrayList<String>();
+        permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+            // Only on Android 10 (Q),
+            // the permission dialog can include an 'Allow all the time'
+            permissions.add(Manifest.permission.ACCESS_BACKGROUND_LOCATION);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13+
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+
+        requestPermissions(permissions.toArray(new String[0]), 0);
+    }
+    private final BroadcastReceiver gpsStatusUpdateReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String text = intent.getExtras().getString("text");
+            TextView textViewText = findViewById(R.id.text);
+            textViewText.setText(text);
+
+            setStatusTitle(intent.getExtras().getString("title"));
+
+            String details = intent.getExtras().getString("details");
+            TextView textViewDetails = findViewById(R.id.details);
+            textViewDetails.setText(details == null ? "" : details);
+        }
+    };
+    private final BroadcastReceiver permissionsReceiver =  new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            askUserForPermissions();
+            MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+            gpsSwitch.setChecked(false);
+        }
+    };
+    // The service stopped (notification Stop button, widget, tile or timer)
+    private final BroadcastReceiver serviceStoppedReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+            if (gpsSwitch.isChecked() && !GpsService.running) {
+                gpsSwitch.setChecked(false);
+            }
+        }
+    };
+    private final BroadcastReceiver timerExpiredReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
+            gpsSwitch.setChecked(false);
+            Toast.makeText(MainActivity.this, R.string.timer_expired, Toast.LENGTH_LONG).show();
+        }
+    };
+
+    // ----- Auto-off timer countdown (the timer itself is chosen in Settings) -----
+    private void updateTimerRemaining() {
+        TextView remainingView = findViewById(R.id.timerRemaining);
+        long endTime = LockTimer.getEndTime(this);
+        long remaining = endTime - System.currentTimeMillis();
+        if (endTime > 0 && remaining > 0) {
+            long totalSeconds = (remaining + 999) / 1000;
+            long hours = totalSeconds / 3600;
+            long minutes = (totalSeconds % 3600) / 60;
+            long seconds = totalSeconds % 60;
+            String time = hours > 0
+                    ? String.format("%d:%02d:%02d", hours, minutes, seconds)
+                    : String.format("%d:%02d", minutes, seconds);
+            remainingView.setText(getString(R.string.timer_remaining, time));
+        } else {
+            remainingView.setText("");
+        }
+    }
+
+    // ----- GPS on/off switch (reflects the system setting) -----
+    private boolean syncingGpsSwitch = false;
+    private void syncGpsSwitch() {
+        MaterialButton gpsEnabledSwitch = findViewById(R.id.gpsEnabledToggle);
+        LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        boolean enabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        if (gpsEnabledSwitch.isChecked() != enabled) {
+            syncingGpsSwitch = true;
+            gpsEnabledSwitch.setChecked(enabled);
+            syncingGpsSwitch = false;
+        }
+    }
+    private void setupGpsEnabledSwitch() {
+        MaterialButton gpsEnabledSwitch = findViewById(R.id.gpsEnabledToggle);
+        syncGpsSwitch();
+        gpsEnabledSwitch.addOnCheckedChangeListener(new MaterialButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(MaterialButton button, boolean checked) {
+                if (syncingGpsSwitch) {
+                    return;
+                }
+                // Android doesn't let apps turn location on or off, so snap the switch
+                // back to the real state and open the system location settings.
+                syncGpsSwitch();
+                startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+            }
+        });
+    }
+    private void setStatusTitle(String title) {
+        // The GPS switch already shows enabled/disabled, so hide those messages
+        TextView textViewTitle = findViewById(R.id.title);
+        if (title == null || title.equalsIgnoreCase("GPS Enabled")
+                || title.equalsIgnoreCase("GPS Disabled")) {
+            textViewTitle.setText("");
+        } else {
+            textViewTitle.setText(title);
+        }
+    }
+
+    // ----- Settings gear (top left) -----
+    private void setupSettingsButton() {
+        ImageView gear = findViewById(R.id.settingsButton);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            gear.setImageResource(R.drawable.ic_settings);
+        } else {
+            gear.setImageResource(android.R.drawable.ic_menu_preferences);
+        }
+        gear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+            }
+        });
+    }
+
+    // ----- Add tile / widget buttons -----
+    private void setupAddButtons() {
+        View tileButton = findViewById(R.id.addTileButton);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            // Quick Settings tiles need Android 7.0
+            tileButton.setVisibility(View.GONE);
+        } else {
+            tileButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    PinHelper.requestAddTile(MainActivity.this);
+                }
+            });
+        }
+        findViewById(R.id.addWidgetButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                PinHelper.requestPinWidget(MainActivity.this);
+            }
+        });
+    }
+
+    public void onTimer() {
+        updateTimerRemaining();
+        syncGpsSwitch();
+        handler.postAtTime(runnable, System.currentTimeMillis() + 1000);
+        handler.postDelayed(runnable, 1000);
+    }
+}

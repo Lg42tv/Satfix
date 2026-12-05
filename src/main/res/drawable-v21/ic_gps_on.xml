@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Satellite silhouette: body, two solar panels, antenna stem and dish -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M9.5,8.5h5v7h-5z
+M1.5,9h6v6h-6z M4.25,9.7h0.5v4.6h-0.5z
+M16.5,9h6v6h-6z M19.25,9.7h0.5v4.6h-0.5z
+M7.5,11.4h2v1.2h-2z
+M14.5,11.4h2v1.2h-2z
+M11.4,15.5h1.2v2.5h-1.2z
+M9,18.5a3,3 0 0,0 6,0z
+M11.4,5.5h1.2v3h-1.2z" />
+</vector>
