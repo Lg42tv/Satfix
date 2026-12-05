@@ -451,6 +451,14 @@ public class GpsService extends Service {
         }
         return getString(R.string.notif_left_min, minutes);
     }
+    /** Plain-language rating of the average satellite signal (C/N0 in dB-Hz). */
+    private String signalLabel(float avg) {
+        if (avg < 20) return getString(R.string.signal_none);
+        if (avg < 28) return getString(R.string.signal_weak);
+        if (avg < 35) return getString(R.string.signal_fair);
+        if (avg < 42) return getString(R.string.signal_good);
+        return getString(R.string.signal_excellent);
+    }
     String buildDetails() {
         StringBuilder details = new StringBuilder();
         if (accuracy >= 0) {
@@ -458,7 +466,7 @@ public class GpsService extends Service {
         }
         if (signalAvg >= 0) {
             if (details.length() > 0) details.append('\n');
-            details.append(getString(R.string.details_signal,
+            details.append(getString(R.string.details_signal, signalLabel(signalAvg),
                     Math.round(signalAvg), Math.round(signalBest)));
         }
         if (lastFixTime > 0) {
