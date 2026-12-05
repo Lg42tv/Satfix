@@ -4,6 +4,21 @@ Small, lightweight Android app that keeps a GPS fix ready while it is on, so map
 
 Supports Android 5.0 and newer, and targets Android 17 (API 37).
 
+<table align="center">
+  <tr>
+    <td><img src="assets/screenshot_1.png" width="150"></td>
+    <td><img src="assets/screenshot_2.png" width="150"></td>
+  </tr>
+</table>
+
+## Download
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Lg42tv/Satfix)
+<p align="left">
+  <a href="https://github.com/lg42tv/satfix/releases/latest">
+    <img src="https://img.shields.io/badge/Download-181717?style=for-the-badge&logo=github&logoColor=white" height="50">
+  </a>
+</p>
+
 ## Features add to this fork
 
 - Quick Settings tile
@@ -15,24 +30,19 @@ Supports Android 5.0 and newer, and targets Android 17 (API 37).
 - Auto-off timer for the GPS fix
 - Support for Android 17
 
-## Download
-[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Lg42tv/Satfix)
 
-
-Download the latest APK from the [Releases page](https://github.com/Lg42tv/Satfix/releases/latest).
 
 ## Credits
 
 - This is a fork of [gps_locker](https://github.com/MrRar/gps_locker). Many thanks to its creator.
 - Some code is from [GPS Logger](https://github.com/mendhak/gpslogger).
 
-## AI use
-
-This project was developed with AI assistance.
-
 ## Libraries
 
 - [Material Components for Android](https://github.com/material-components/material-components-android) (Apache License 2.0).
+## AI use
+
+This project was developed with AI assistance.
 
 ## License
 
