@@ -9,6 +9,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.content.Intent;
@@ -91,6 +93,7 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
         setupAddButtons();
+        setupStatsCard();
         setupSettingsButton();
         setupGpsEnabledSwitch();
         MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
@@ -386,6 +389,24 @@ public class MainActivity extends AppCompatActivity {
         } else {
             textViewTitle.setText(title);
         }
+    }
+
+    // ----- Stats card: only visible while there is something to show -----
+    private void setupStatsCard() {
+        final View card = findViewById(R.id.statsCard);
+        final TextView text = findViewById(R.id.text);
+        final TextView details = findViewById(R.id.details);
+        TextWatcher watcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                boolean empty = text.length() == 0 && details.length() == 0;
+                card.setVisibility(empty ? View.GONE : View.VISIBLE);
+            }
+        };
+        text.addTextChangedListener(watcher);
+        details.addTextChangedListener(watcher);
     }
 
     // ----- Settings gear (top left) -----
