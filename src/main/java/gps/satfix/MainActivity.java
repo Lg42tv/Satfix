@@ -96,11 +96,17 @@ public class MainActivity extends AppCompatActivity {
         setupSettingsButton();
         setupGpsEnabledSwitch();
         MaterialButton gpsSwitch = findViewById(R.id.lockGpsToggle);
-        if (savedInstanceState != null) {
+        // The lock may already be running: started from the widget or the tile
+        boolean lockRunning = GpsService.running;
+        if (savedInstanceState != null || lockRunning) {
             // Restored after a theme change so the switch keeps its state
-            gpsSwitch.setChecked(savedInstanceState.getBoolean("lockGps", false));
+            gpsSwitch.setChecked(lockRunning || savedInstanceState.getBoolean("lockGps", false));
         }
-        gpsSwitchOnChange();
+        if (!lockRunning) {
+            // Never run this for a lock that is already on: with the switch just
+            // created it would see "off" and stop the lock when the app is opened
+            gpsSwitchOnChange();
+        }
         if (savedInstanceState != null) {
             String savedTitle = savedInstanceState.getString("title");
             String savedText = savedInstanceState.getString("text");
@@ -112,6 +118,9 @@ public class MainActivity extends AppCompatActivity {
         gpsSwitch.addOnCheckedChangeListener(new MaterialButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(MaterialButton button, boolean checked) {
+                if (syncingLockSwitch) {
+                    return; // only showing the real state, nothing to start or stop
+                }
                 gpsSwitchOnChange();
             }
         });
@@ -158,6 +167,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         syncGpsSwitch();
+        syncLockSwitch();
         startPendingLockIfGpsOn();
         StartBlockedNotice.cancel(this); // the app is open now, so the hint is out of date
         // If the user granted permissions in system settings and came back,
@@ -288,6 +298,7 @@ public class MainActivity extends AppCompatActivity {
     private final BroadcastReceiver gpsStatusUpdateReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            syncLockSwitch(); // a lock started from the widget or tile shows up right away
             setStatusTitle(intent.getExtras().getString("title"));
             setStats(intent.getExtras().getString("text"),
                     intent.getExtras().getString("details"));
@@ -338,6 +349,17 @@ public class MainActivity extends AppCompatActivity {
                     pausedLeft > 0 ? R.string.timer_remaining_paused : R.string.timer_remaining, time));
         } else {
             remainingView.setText("");
+        }
+    }
+
+    // ----- Keep GPS Fix card: show the lock as on when it was started elsewhere -----
+    private boolean syncingLockSwitch = false;
+    private void syncLockSwitch() {
+        MaterialButton lockSwitch = findViewById(R.id.lockGpsToggle);
+        if (GpsService.running && !lockSwitch.isChecked()) {
+            syncingLockSwitch = true;
+            lockSwitch.setChecked(true);
+            syncingLockSwitch = false;
         }
     }
 
@@ -469,6 +491,7 @@ public class MainActivity extends AppCompatActivity {
     public void onTimer() {
         updateTimerRemaining();
         syncGpsSwitch();
+        syncLockSwitch();
         handler.postAtTime(runnable, System.currentTimeMillis() + 1000);
         handler.postDelayed(runnable, 1000);
     }

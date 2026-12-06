@@ -1,6 +1,10 @@
 <resources>
     <!-- Used before ThemeHelper applies the user's choice -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar" />
+    <!-- Fully transparent, no animation: the tile's QuickStartActivity is never seen -->
+    <style name="QuickStartTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 
     <!-- The base for each mode. ThemeHelper adds a palette overlay on top. -->
     <style name="ThemeLight" parent="Theme.Material3.Light.NoActionBar" />

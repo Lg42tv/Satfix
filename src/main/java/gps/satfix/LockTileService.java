@@ -34,10 +34,10 @@ public class LockTileService extends TileService {
             stopService(new Intent(this, GpsService.class));
             updateTile(false);
         } else {
-            // Android only lets a location service start while the app is visible,
-            // so open the app. It starts the lock and then goes back to the background.
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.setAction(MainActivity.ACTION_START_LOCK);
+            // Android only lets a location service start while the app has a visible
+            // window. QuickStartActivity is fully transparent: it starts the lock and
+            // closes at once, so the app is never shown.
+            Intent intent = new Intent(this, QuickStartActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (Build.VERSION.SDK_INT >= 34) {
                 PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent,
