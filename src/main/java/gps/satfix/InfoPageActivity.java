@@ -24,6 +24,7 @@ public class InfoPageActivity extends AppCompatActivity {
         ThemeHelper.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_info_page);
+        SystemBars.apply(this);
 
         ImageView back = findViewById(R.id.backButton);
         back.setImageResource(R.drawable.ic_back);
