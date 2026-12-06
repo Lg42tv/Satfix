@@ -2,9 +2,14 @@
 
 Small, lightweight Android app that keeps a GPS fix ready while it is on, so maps and navigation have a position the moment you open them instead of waiting minutes for a first fix.
 
-Supports Android 5.0 and newer, and targets Android 17 (API 37).
-<img src="assets/icon.png" width="100">
-<table align="center">
+Supports Android 5.0 and newer, and targets Android 17 (API 37)
+
+<br>
+
+<p align="center">
+  <img src="assets/icon.png" width="130">
+</p>
+  <table align="center">
   <tr>
     <td><img src="assets/screenshot_1.png" width="150"></td>
     <td><img src="assets/screenshot_2.png" width="150"></td>
