@@ -6,6 +6,12 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
+    <!-- Rounded corners for the app icon on the About screen -->
+    <style name="AboutIconShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
     <!-- The base for each mode. ThemeHelper adds a palette overlay on top. -->
     <style name="ThemeLight" parent="Theme.Material3.Light.NoActionBar" />
     <style name="ThemeDark" parent="Theme.Material3.Dark.NoActionBar" />

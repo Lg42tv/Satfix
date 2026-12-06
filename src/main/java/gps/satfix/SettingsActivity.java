@@ -40,6 +40,14 @@ public class SettingsActivity extends AppCompatActivity {
         ((ImageView) findViewById(R.id.batteryIcon)).setImageResource(R.drawable.ic_battery);
         ((ImageView) findViewById(R.id.chargingIcon)).setImageResource(R.drawable.ic_battery_charging);
         ((ImageView) findViewById(R.id.promptIcon)).setImageResource(R.drawable.ic_notifications);
+        ((ImageView) findViewById(R.id.aboutIcon)).setImageResource(R.drawable.ic_info);
+        ((ImageView) findViewById(R.id.aboutChevron)).setImageResource(R.drawable.ic_chevron_right);
+        findViewById(R.id.aboutRow).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, AboutActivity.class));
+            }
+        });
         back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

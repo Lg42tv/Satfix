@@ -22,6 +22,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".AboutActivity" android:exported="false" />
+        <activity android:name=".InfoPageActivity" android:exported="false" />
         <!-- Invisible: starts the lock for the Quick Settings tile and closes at once -->
         <activity android:name=".QuickStartActivity"
             android:exported="false"
