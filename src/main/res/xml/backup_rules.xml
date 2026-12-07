@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6 to 11. Runtime state (running timer, pending start) must not be restored. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="state.xml"/>
+</full-backup-content>

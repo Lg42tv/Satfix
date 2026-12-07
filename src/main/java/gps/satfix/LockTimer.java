@@ -4,7 +4,10 @@ import android.content.Context;
 
 /** Stores the auto-off timer choice and when the current lock should end. */
 public final class LockTimer {
+    /** User choice, safe to back up and restore. */
     private static final String PREFS = "settings";
+    /** Running countdown, excluded from backup (see res/xml/backup_rules.xml). */
+    private static final String STATE = "state";
     private static final String KEY_MINUTES = "timer_minutes";
     private static final String KEY_END_TIME = "timer_end_time";
     private static final String KEY_PAUSED = "timer_paused_remaining";
@@ -24,12 +27,12 @@ public final class LockTimer {
 
     /** Wall-clock time (ms) when the lock should stop, 0 means no timer running. */
     public static long getEndTime(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
                 .getLong(KEY_END_TIME, 0);
     }
 
     public static void setEndTime(Context context, long endTime) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
                 .edit().putLong(KEY_END_TIME, endTime).apply();
     }
 
@@ -38,19 +41,19 @@ public final class LockTimer {
      * 0 when the countdown is not paused. While paused the end time is 0.
      */
     public static long getPausedRemaining(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
                 .getLong(KEY_PAUSED, 0);
     }
 
     public static void setPausedRemaining(Context context, long remaining) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
                 .edit().putLong(KEY_PAUSED, remaining).apply();
     }
 
     /** Starts (or restarts) the countdown using the chosen duration. */
     public static void startCountdown(Context context) {
         int minutes = getMinutes(context);
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.getSharedPreferences(STATE, Context.MODE_PRIVATE).edit()
                 .putLong(KEY_END_TIME, minutes > 0
                         ? System.currentTimeMillis() + minutes * 60000L : 0)
                 .putLong(KEY_PAUSED, 0)
@@ -58,7 +61,7 @@ public final class LockTimer {
     }
 
     public static void clearCountdown(Context context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.getSharedPreferences(STATE, Context.MODE_PRIVATE).edit()
                 .putLong(KEY_END_TIME, 0)
                 .putLong(KEY_PAUSED, 0)
                 .apply();

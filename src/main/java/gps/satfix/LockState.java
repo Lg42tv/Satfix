@@ -5,7 +5,8 @@ import android.os.Build;
 
 /** Tells the home screen widget and the Quick Settings tile that the lock state changed. */
 final class LockState {
-    private static final String PREFS = "settings";
+    /** Runtime state, excluded from backup (see res/xml/backup_rules.xml). */
+    private static final String PREFS = "state";
     private static final String KEY_PENDING = "pendingStartTime";
     /** How long a button press that needed GPS first stays valid. */
     private static final long PENDING_MAX_MS = 10 * 60000L;
