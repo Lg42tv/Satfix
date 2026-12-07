@@ -1,0 +1,1 @@
+Keeps a GPS fix ready so maps know where you are as soon as you open them

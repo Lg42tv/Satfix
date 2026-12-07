@@ -2,17 +2,17 @@
 
 Small, lightweight Android app that keeps a GPS fix ready while it is on, so maps and navigation have a position the moment you open them instead of waiting minutes for a first fix.
 
-Supports Android 5.0 and newer, and targets Android 17 (API 37)
+Works on Android 5.0 and newer.
 
 <br>
 
 <p align="center">
-  <img src="assets/icon.png" width="130">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="130">
 </p>
   <table align="center">
   <tr>
-    <td><img src="assets/screenshot_1.png" width="150"></td>
-    <td><img src="assets/screenshot_2.png" width="150"></td>
+    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="150"></td>
+    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="150"></td>
   </tr>
 </table>
 
@@ -29,23 +29,24 @@ Supports Android 5.0 and newer, and targets Android 17 (API 37)
 - Quick Settings tile
 - Home screen widget
 - Material 3 design
-- Extra status info
-- Power mode setting (GPS update frequency)
-- auto-off on low battery
+- Extra status info: satellites used, accuracy, signal strength, last fix and time to first fix
+- Power mode: choose how often the GPS updates
 - Auto-off timer
-- Support for Android 17
+- Auto-off on low battery، which can pause while the phone is charging
+- About screen with licenses and credits
 
 ## Credits
 
-- This is a fork of [gps_locker](https://github.com/MrRar/gps_locker). Many thanks to its creator.
+- This is a fork of [GPS Locker](https://github.com/MrRar/gps_locker). Many thanks to its creator.
 - Some code is from [GPS Logger](https://github.com/mendhak/gpslogger).
+
+## AI use
+
+The changes in this fork (everything added to the original GPS Locker) were written by AI (mostly claude), and tested by me on my own phone. The original GPS Locker code was written by its author.
 
 ## Libraries
 
 - [Material Components for Android](https://github.com/material-components/material-components-android) (Apache License 2.0).
-## AI use
-
-This project was developed with AI assistance.
 
 ## License
 

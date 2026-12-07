@@ -1,0 +1,12 @@
+A fork of GPS Locker, with these additions:
+• Quick Settings tile
+• Home screen widget
+• Material 3 design
+• Extra status info: satellites used, accuracy, signal strength, last fix and time to first fix
+• Power mode: choose how often the GPS updates
+• Auto-off timer
+• Auto-off on low battery، which can pause while the phone is charging
+
+No ads, no tracking and no internet permission. Free software under the GPL-2.0.
+
+Works on Android 5.0 and newer.
