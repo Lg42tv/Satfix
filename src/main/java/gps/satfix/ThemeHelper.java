@@ -50,6 +50,11 @@ public final class ThemeHelper {
     public static void setPalette(Context context, int palette) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putInt(KEY_PALETTE, palette).apply();
+        try {
+            GpsWidgetProvider.updateAll(context); // the widget follows the palette
+        } catch (Exception e) {
+            // Never let a widget problem affect the settings screen
+        }
     }
 
     public static boolean isNight(Context context) {

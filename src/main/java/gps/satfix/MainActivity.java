@@ -166,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
             recreate();
             return;
         }
+        GpsWidgetProvider.updateAll(this); // fixes a widget left on by a force close
         syncGpsSwitch();
         syncLockSwitch();
         startPendingLockIfGpsOn();

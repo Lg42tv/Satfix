@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Build;
 import android.widget.RemoteViews;
 import android.widget.Toast;
@@ -20,7 +21,32 @@ public class GpsWidgetProvider extends AppWidgetProvider {
         if (ids == null || ids.length == 0) {
             return;
         }
-        manager.updateAppWidget(ids, buildViews(context, GpsService.running));
+        push(context, manager, ids);
+    }
+
+    /** Draws the widget for the real lock state and remembers what it now shows. */
+    private static void push(Context context, AppWidgetManager manager, int[] ids) {
+        boolean on = GpsService.running;
+        LockState.setWidgetShowsOn(context, on);
+        manager.updateAppWidget(ids, buildViews(context, on));
+    }
+
+    /** Palette primary (the darker, mode independent one, so the white icon stays readable). */
+    static int onColor(Context context) {
+        try {
+            return ThemeHelper.swatch(context, ThemeHelper.getPalette(context), false)[0];
+        } catch (Exception e) {
+            return 0xFF3D5F90;
+        }
+    }
+
+    /** The same palette color, but greyer and darker. */
+    static int offColor(Context context) {
+        float[] hsv = new float[3];
+        Color.colorToHSV(onColor(context), hsv);
+        hsv[1] *= 0.25f;
+        hsv[2] *= 0.5f;
+        return Color.HSVToColor(hsv);
     }
 
     static RemoteViews buildViews(Context context, boolean on) {
@@ -31,8 +57,8 @@ public class GpsWidgetProvider extends AppWidgetProvider {
             views.setImageViewResource(R.id.widget_icon,
                     on ? R.drawable.ic_gps_on : R.drawable.ic_gps_off);
         }
-        views.setInt(R.id.widget_root, "setBackgroundResource",
-                on ? R.drawable.widget_bg_on : R.drawable.widget_bg_off);
+        views.setInt(R.id.widget_bg, "setColorFilter",
+                on ? onColor(context) : offColor(context));
 
         Intent intent = new Intent(context, GpsWidgetProvider.class);
         intent.setAction(ACTION_TOGGLE);
@@ -47,7 +73,7 @@ public class GpsWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
-        manager.updateAppWidget(appWidgetIds, buildViews(context, GpsService.running));
+        push(context, manager, appWidgetIds);
     }
 
     @Override
@@ -57,6 +83,12 @@ public class GpsWidgetProvider extends AppWidgetProvider {
             return;
         }
         Intent serviceIntent = new Intent(context, GpsService.class);
+        if (!GpsService.running && LockState.widgetShowsOn(context)) {
+            // The widget still shows "on" from before the app was force closed.
+            // Show the real state instead of starting the lock by surprise.
+            updateAll(context);
+            return;
+        }
         if (GpsService.running) {
             LockTimer.clearCountdown(context);
             context.stopService(serviceIntent);

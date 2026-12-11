@@ -8,6 +8,7 @@ final class LockState {
     /** Runtime state, excluded from backup (see res/xml/backup_rules.xml). */
     private static final String PREFS = "state";
     private static final String KEY_PENDING = "pendingStartTime";
+    private static final String KEY_WIDGET_ON = "widgetShowsOn";
     /** How long a button press that needed GPS first stays valid. */
     private static final long PENDING_MAX_MS = 10 * 60000L;
 
@@ -29,6 +30,17 @@ final class LockState {
                 .getLong(KEY_PENDING, 0);
         long age = System.currentTimeMillis() - time;
         return time > 0 && age >= 0 && age <= PENDING_MAX_MS;
+    }
+
+    /** What the home screen widget was last drawn as, to spot a stale "on" after a force close. */
+    static void setWidgetShowsOn(Context context, boolean on) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_WIDGET_ON, on).apply();
+    }
+
+    static boolean widgetShowsOn(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_WIDGET_ON, false);
     }
 
     static void notifyChanged(Context context) {

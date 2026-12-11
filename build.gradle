@@ -40,8 +40,8 @@ android {
         applicationId = "gps.satfix"
         minSdk = 21 // Android 5.0 (needed by Material Components)
         targetSdk = 37 // Android 17
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
         if (System.getenv("SIGNING_KEY_ALIAS")) {
             signingConfig = signingConfigs.release
         }
