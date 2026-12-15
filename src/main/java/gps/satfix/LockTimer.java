@@ -1,6 +1,8 @@
 package gps.satfix;
 
+import android.app.AlarmManager;
 import android.content.Context;
+import android.os.Build;
 
 /** Stores the auto-off timer choice and when the current lock should end. */
 public final class LockTimer {
@@ -13,6 +15,15 @@ public final class LockTimer {
     private static final String KEY_PAUSED = "timer_paused_remaining";
 
     private LockTimer() {}
+
+    /** True on Android 12+ when the user has not allowed exact alarms for this app. */
+    public static boolean needsExactAlarmPermission(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return false;
+        }
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        return am != null && !am.canScheduleExactAlarms();
+    }
 
     /** Chosen duration in minutes, 0 means never turn off automatically. */
     public static int getMinutes(Context context) {

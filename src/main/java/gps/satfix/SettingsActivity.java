@@ -1,7 +1,11 @@
 package gps.satfix;
 
 import android.content.DialogInterface;
+import android.app.AlarmManager;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -396,6 +400,33 @@ public class SettingsActivity extends AppCompatActivity {
             refreshRunningTimer();
         }
         refreshTimerDropdown();
+        if (minutes > 0) {
+            askForExactAlarmIfNeeded();
+        }
+    }
+
+    /** Android 12+: explains why exact alarms help and opens the system screen to allow them. */
+    private void askForExactAlarmIfNeeded() {
+        if (!LockTimer.needsExactAlarmPermission(this)) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.exact_alarm_title)
+                .setMessage(R.string.exact_alarm_message)
+                .setPositiveButton(R.string.exact_alarm_open, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        try {
+                            startActivity(new Intent(
+                                    AlarmManager.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (ActivityNotFoundException e) {
+                            // No settings screen to open: the timer still works, a little late
+                        }
+                    }
+                })
+                .setNegativeButton(R.string.exact_alarm_later, null)
+                .show();
     }
 
     private void showCustomTimerDialog() {

@@ -354,8 +354,8 @@ public class GpsService extends Service {
         // Exact while the phone is awake
         timerHandler.removeCallbacks(timerDue);
         timerHandler.postDelayed(timerDue, Math.max(50L, delay));
-        // And an alarm so the timer still ends while the phone sleeps. Exact where Android
-        // allows it without a special permission, otherwise it can be a little late.
+        // And an alarm so the timer still ends while the phone sleeps. Exact when the user
+        // allowed exact alarms (Android 12+), otherwise it can be a little late.
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
         if (am == null) {
             return;
