@@ -570,6 +570,9 @@ public class GpsService extends Service {
             notificationBuilder.addAction(android.R.drawable.ic_menu_add,
                     getString(R.string.action_add_10), serviceActionIntent(ACTION_ADD_10, 2));
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationBuilder.setColorized(true); // card gets the toggle's color
+        }
         return notificationBuilder
                 .setSmallIcon(R.drawable.ic_gps_on)
                 .setColor(ThemeHelper.accentColor(this))
