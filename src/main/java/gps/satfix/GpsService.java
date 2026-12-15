@@ -476,9 +476,17 @@ public class GpsService extends Service {
         }
         if (ttffMs >= 0) {
             if (details.length() > 0) details.append('\n');
-            details.append(getString(R.string.details_ttff, ttffMs / 1000f));
+            details.append(getString(R.string.details_ttff, formatTtff(ttffMs)));
         }
         return details.toString();
+    }
+    /** Seconds with one decimal up to a minute, then minutes and seconds (1:14). */
+    private String formatTtff(long ms) {
+        if (ms < 59950) {
+            return getString(R.string.ttff_seconds, ms / 1000f);
+        }
+        long total = Math.round(ms / 1000f);
+        return getString(R.string.ttff_minutes, total / 60, total % 60);
     }
     public void updateNotification() {
         // Android keeps calling locationListener even after running:
@@ -564,6 +572,7 @@ public class GpsService extends Service {
         }
         return notificationBuilder
                 .setSmallIcon(R.drawable.ic_gps_on)
+                .setColor(ThemeHelper.accentColor(this))
                 .setContentIntent(pendingIntent)
                 .setContentTitle(notificationTitle)
                 .setOngoing(true)

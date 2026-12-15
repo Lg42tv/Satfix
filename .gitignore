@@ -1,11 +1,29 @@
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-*.iml
-/release
+# Gradle
+.gradle/
+build/
+.kotlin/
+
+# Local config / secrets
 local.properties
+keystore.properties
 *.jks
 *.keystore
+.env
+secrets.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android / native
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.log
+*.aab
+*.hprof

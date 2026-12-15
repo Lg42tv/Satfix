@@ -115,7 +115,9 @@
     <string name="notif_left_hm">%1$d h %2$02d min left</string>
     <string name="details_accuracy">Accuracy: %d m</string>
     <string name="details_last_fix">Last fix: %s</string>
-    <string name="details_ttff">Time to first fix: %.1f s</string>
+    <string name="details_ttff">Time to first fix: %s</string>
+    <string name="ttff_seconds">%.1f s</string>
+    <string name="ttff_minutes">%1$d:%2$02d</string>
     <string name="add_tile">Add Quick Settings tile</string>
     <string name="add_widget">Add home screen widget</string>
     <string name="add_tile_added">Tile added to Quick Settings</string>

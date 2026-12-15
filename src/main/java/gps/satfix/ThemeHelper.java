@@ -118,6 +118,15 @@ public final class ThemeHelper {
                         context.getColor(android.R.color.system_accent3_600)};
     }
 
+    /** Accent color for notifications, from the chosen palette. */
+    public static int accentColor(Context context) {
+        try {
+            return swatch(context, getPalette(context), isNight(context))[0];
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     public static int paletteName(int palette) {
         return palette == PALETTE_DYNAMIC
                 ? R.string.palette_dynamic : PaletteData.NAMES[palette - 1];

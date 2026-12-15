@@ -44,6 +44,20 @@ final class GpsPrompt {
     static void cancel(Context context) {
         ((NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE))
                 .cancel(NOTIFICATION_ID);
+        LockState.setPromptShown(context, false);
+        GpsOffWatcher.cancel(context);
+    }
+
+    private static boolean isGpsOn(Context context) {
+        LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        return lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+    }
+
+    /** Removes the reminder once the user has turned GPS off. */
+    static void dismissIfGpsOff(Context context) {
+        if (LockState.isPromptShown(context) && !isGpsOn(context)) {
+            cancel(context);
+        }
     }
 
     /** Call when the lock has stopped. Does nothing if the option is off or GPS is already off. */
@@ -77,10 +91,13 @@ final class GpsPrompt {
         PendingIntent open = PendingIntent.getActivity(context, 10, settings, flags);
         nm.notify(NOTIFICATION_ID, builder
                 .setSmallIcon(R.drawable.ic_gps_on)
+                .setColor(ThemeHelper.accentColor(context))
                 .setContentTitle(context.getString(R.string.prompt_disable_gps_title))
                 .setContentText(context.getString(R.string.prompt_disable_gps_message))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .getNotification());
+        LockState.setPromptShown(context, true);
+        GpsOffWatcher.schedule(context);
     }
 }

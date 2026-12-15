@@ -59,6 +59,7 @@ final class StartBlockedNotice {
         String message = context.getString(R.string.start_blocked_message);
         nm.notify(NOTIFICATION_ID, builder
                 .setSmallIcon(R.drawable.ic_gps_off)
+                .setColor(ThemeHelper.accentColor(context))
                 .setContentTitle(context.getString(R.string.start_blocked_title))
                 .setContentText(message)
                 .setStyle(new Notification.BigTextStyle().bigText(message))
