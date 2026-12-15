@@ -1,12 +1,12 @@
 package gps.satfix;
 
 import android.content.DialogInterface;
-import android.app.AlarmManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ImageView;
@@ -416,9 +416,12 @@ public class SettingsActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.exact_alarm_open, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                            return;
+                        }
                         try {
                             startActivity(new Intent(
-                                    AlarmManager.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                                     Uri.parse("package:" + getPackageName())));
                         } catch (ActivityNotFoundException e) {
                             // No settings screen to open: the timer still works, a little late
